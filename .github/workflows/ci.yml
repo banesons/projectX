@@ -15,6 +15,19 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
+      - name: Check Go formatting (gofmt)
+        run: |
+          UNFORMATTED="$(gofmt -l backend/)"
+          if [ -n "$UNFORMATTED" ]; then
+            echo "Unformatted Go files:"
+            echo "$UNFORMATTED"
+            exit 1
+          fi
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: latest
+          working-directory: backend
       - name: Test, vet, and build Go backend
         run: cd backend && go test -v ./... && go vet ./... && go build ./...
 
@@ -29,8 +42,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: cd frontend && npm ci
-      - name: Typecheck and build SvelteKit SPA
-        run: cd frontend && npm run check && npm run build
+      - name: Typecheck, test, and build SvelteKit SPA
+        run: cd frontend && npm run check && npm test && npm run build
 
   postman-lint:
     runs-on: ubuntu-latest
