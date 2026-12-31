@@ -2,7 +2,7 @@ package config
 
 import (
 	"bufio"
-	"fmt"
+	"errors"
 	"os"
 	"strconv"
 	"strings"
@@ -52,7 +52,7 @@ func Load() (Config, error) {
 	if raw := strings.TrimSpace(os.Getenv("DB_MAX_CONNS")); raw != "" {
 		n, err := strconv.ParseInt(raw, 10, 32)
 		if err != nil || n <= 0 {
-			return Config{}, fmt.Errorf("DB_MAX_CONNS must be a positive integer")
+			return Config{}, errors.New("DB_MAX_CONNS must be a positive integer")
 		}
 		dbMaxConns = int32(n)
 	}
@@ -61,7 +61,7 @@ func Load() (Config, error) {
 	if raw := strings.TrimSpace(os.Getenv("DB_SIMPLE_PROTOCOL")); raw != "" {
 		b, err := strconv.ParseBool(raw)
 		if err != nil {
-			return Config{}, fmt.Errorf("DB_SIMPLE_PROTOCOL must be a boolean")
+			return Config{}, errors.New("DB_SIMPLE_PROTOCOL must be a boolean")
 		}
 		dbSimpleProtocol = b
 	}
@@ -70,7 +70,7 @@ func Load() (Config, error) {
 	if raw := strings.TrimSpace(os.Getenv("GATE_BYPASS_GEOFENCE")); raw != "" {
 		b, err := strconv.ParseBool(raw)
 		if err != nil {
-			return Config{}, fmt.Errorf("GATE_BYPASS_GEOFENCE must be a boolean")
+			return Config{}, errors.New("GATE_BYPASS_GEOFENCE must be a boolean")
 		}
 		gateBypassGeofence = b
 	}
@@ -94,10 +94,10 @@ func Load() (Config, error) {
 	}
 
 	if cfg.DatabaseURL == "" {
-		return Config{}, fmt.Errorf("DATABASE_URL is required")
+		return Config{}, errors.New("DATABASE_URL is required")
 	}
 	if cfg.SupabaseURL == "" && cfg.SupabaseJWTSecret == "" {
-		return Config{}, fmt.Errorf("either SUPABASE_URL or SUPABASE_JWT_SECRET is required")
+		return Config{}, errors.New("either SUPABASE_URL or SUPABASE_JWT_SECRET is required")
 	}
 	return cfg, nil
 }
@@ -114,7 +114,7 @@ func loadDotEnv(path string) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {

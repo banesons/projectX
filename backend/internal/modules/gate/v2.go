@@ -21,10 +21,10 @@ import (
 )
 
 const (
-	approvalTimeout    = 60 * time.Second
-	rateLimitMaxFails  = 5
-	rateLimitWindow    = time.Minute
-	rateLimitBurstMax  = 30
+	approvalTimeout   = 60 * time.Second
+	rateLimitMaxFails = 5
+	rateLimitWindow   = time.Minute
+	rateLimitBurstMax = 30
 )
 
 // GenerateGateQRToken produces both the current 60s HMAC-signed dynamic QR token and the static poster token.
@@ -447,7 +447,7 @@ func (s *Service) SubmitPublicGateRequest(ctx context.Context, clientIP string, 
 	s.dispatchNotification(ctx, core.NotificationEvent{
 		TenantID:      g.TenantID,
 		Type:          "visitor_request",
-		Title:         fmt.Sprintf("Visitor for %s", unit.UnitCode),
+		Title:         "Visitor for " + unit.UnitCode,
 		Body:          fmt.Sprintf("%s (%s) is waiting at %s", created.VisitorName, created.PassType, g.GateName),
 		PassID:        &created.PassID,
 		UnitID:        &unit.UnitID,
@@ -566,7 +566,7 @@ func (s *Service) DecidePass(ctx context.Context, tenantID, actorID uuid.UUID, a
 						deciderName = u.UserName
 					}
 				}
-				msg := fmt.Sprintf("pass was already %s", latest.Status)
+				msg := "pass was already " + latest.Status
 				if deciderName != "" {
 					msg = fmt.Sprintf("pass was already %s by %s", latest.Status, deciderName)
 				}
@@ -590,7 +590,7 @@ func (s *Service) DecidePass(ctx context.Context, tenantID, actorID uuid.UUID, a
 	s.dispatchNotification(ctx, core.NotificationEvent{
 		TenantID:      tenantID,
 		Type:          "pass_decided",
-		Title:         fmt.Sprintf("Pass %s", updated.Status),
+		Title:         "Pass " + updated.Status,
 		Body:          fmt.Sprintf("%s was %s", updated.VisitorName, updated.Status),
 		PassID:        &updated.PassID,
 		UnitID:        updated.UnitID,
@@ -1078,7 +1078,7 @@ func (s *Service) notifyFrequentStaffEntry(ctx context.Context, p Pass) {
 	s.dispatchNotification(ctx, core.NotificationEvent{
 		TenantID:      p.TenantID,
 		Type:          "frequent_staff_entry",
-		Title:         fmt.Sprintf("%s arrived", p.VisitorName),
+		Title:         p.VisitorName + " arrived",
 		Body:          fmt.Sprintf("Regular staff (%s) checked in at gate", p.PassType),
 		PassID:        &p.PassID,
 		UnitID:        p.UnitID,

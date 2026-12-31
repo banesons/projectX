@@ -774,13 +774,13 @@ func readPhotoMultipart(w http.ResponseWriter, r *http.Request) ([]byte, error) 
 		return nil, httpx.NewError(http.StatusBadRequest, "invalid_multipart", "expected multipart form upload <= 500 KB")
 	}
 	if r.MultipartForm != nil {
-		defer r.MultipartForm.RemoveAll()
+		defer func() { _ = r.MultipartForm.RemoveAll() }()
 	}
 	file, _, err := r.FormFile("photo")
 	if err != nil {
 		return nil, httpx.NewError(http.StatusBadRequest, "missing_photo", "multipart field 'photo' is required")
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	data, err := io.ReadAll(io.LimitReader(file, visitorPhotoMaxBytes+1))
 	if err != nil {
 		return nil, httpx.NewError(http.StatusBadRequest, "invalid_photo", "failed to read uploaded photo")

@@ -1,0 +1,50 @@
+#!/bin/sh
+set -e
+
+# 1. Secret scanning (always runs on staged changes)
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "error: gitleaks is not installed. Install it with: brew install gitleaks" >&2
+  exit 1
+fi
+gitleaks git --pre-commit --staged --redact --verbose
+
+# Collect staged files (Added, Copied, Modified, Renamed)
+STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACMR)"
+[ -z "$STAGED_FILES" ] && exit 0
+
+# 2. Go backend checks (gofmt + golangci-lint on new/changed code)
+STAGED_GO="$(printf '%s\n' "$STAGED_FILES" | grep -E '^backend/.*\.go$' || true)"
+if [ -n "$STAGED_GO" ]; then
+  UNFORMATTED="$(printf '%s\n' "$STAGED_GO" | xargs gofmt -l)"
+  if [ -n "$UNFORMATTED" ]; then
+    echo "error: unformatted Go files (run gofmt -w):" >&2
+    echo "$UNFORMATTED" >&2
+    exit 1
+  fi
+
+  if command -v golangci-lint >/dev/null 2>&1; then
+    echo "Running golangci-lint (new issues only)..."
+    (cd backend && golangci-lint run --new-from-rev=HEAD --timeout=2m)
+  else
+    echo "warning: golangci-lint not found, falling back to go vet" >&2
+    (cd backend && go vet ./...)
+  fi
+fi
+
+# 3. Frontend checks (Svelte + TypeScript diagnostics & a11y warnings)
+STAGED_FE="$(printf '%s\n' "$STAGED_FILES" | grep -E '^frontend/.*\.(svelte|ts|js|mjs|css)$|^frontend/package\.json$' || true)"
+if [ -n "$STAGED_FE" ]; then
+  if command -v npm >/dev/null 2>&1; then
+    echo "Running frontend svelte-check..."
+    (cd frontend && npm run check)
+  else
+    echo "warning: npm not found, skipping frontend check" >&2
+  fi
+fi
+
+# 4. Postman YAML validation
+STAGED_PM="$(printf '%s\n' "$STAGED_FILES" | grep -E '^postman/.*\.ya?ml$' || true)"
+if [ -n "$STAGED_PM" ]; then
+  echo "Running postman-lint..."
+  make postman-lint
+fi

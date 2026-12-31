@@ -19,9 +19,9 @@ import (
 )
 
 const (
-	defaultStaticOTP          = "121212"
-	visitorSessionTTL         = 15 * time.Minute
-	otpExpiresInSeconds       = 300
+	defaultStaticOTP    = "121212"
+	visitorSessionTTL   = 15 * time.Minute
+	otpExpiresInSeconds = 300
 )
 
 // OTPProvider abstracts visitor mobile OTP dispatch and verification behind a swappable boundary.
@@ -101,4 +101,3 @@ func VerifyVisitorSessionToken(secret, token string, expectedGateID uuid.UUID, n
 	}
 	return mobile, nil
 }
-

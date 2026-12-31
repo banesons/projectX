@@ -437,7 +437,7 @@ func (s *Service) RunMidnightAutoCheckout(ctx context.Context, now time.Time) (i
 			TenantID:      updated.TenantID,
 			Type:          "pass_checked_out",
 			Title:         "Midnight Auto-Checkout",
-			Body:          fmt.Sprintf("%s automatically checked out at local midnight", updated.VisitorName),
+			Body:          updated.VisitorName + " automatically checked out at local midnight",
 			PassID:        &updated.PassID,
 			UnitID:        updated.UnitID,
 			SiteID:        &updated.SiteID,

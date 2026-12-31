@@ -1,0 +1,17 @@
+version: "2"
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - prealloc
+    - perfsprint
+  exclusions:
+    paths:
+      - internal/db/sqlc
+formatters:
+  enable:
+    - gofmt

@@ -2,6 +2,7 @@ package pos
 
 import (
 	"fmt"
+	"strconv"
 	"time"
 )
 
@@ -129,7 +130,7 @@ func FormatBPSPercent(bps int32) string {
 	whole := bps / 100
 	frac := bps % 100
 	if frac == 0 {
-		return fmt.Sprintf("%d", whole)
+		return strconv.Itoa(int(whole))
 	}
 	if frac%10 == 0 {
 		return fmt.Sprintf("%d.%d", whole, frac/10)

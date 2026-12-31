@@ -91,7 +91,7 @@ func resolveItemPricing(m MenuItem, variantCode *string, modifierCodes []string)
 				vCopy := v
 				selectedVariant = &vCopy
 				basePaise = v.PricePaise
-				formattedName += fmt.Sprintf(" (%s)", v.Label)
+				formattedName = m.Name + " (" + v.Label + ")"
 				found = true
 				break
 			}

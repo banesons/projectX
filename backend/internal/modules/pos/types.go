@@ -323,24 +323,24 @@ type PaymentInput struct {
 }
 
 type CreateInvoiceRequest struct {
-	OutletID       uuid.UUID      `json:"outlet_id"`
-	OrderID        *uuid.UUID     `json:"order_id"`
-	CustomerName   string         `json:"customer_name"`
-	CustomerMobile *string        `json:"customer_mobile"`
-	CustomerEmail  *string        `json:"customer_email"`
-	CustomerGSTIN  *string        `json:"customer_gstin"`
-	PlaceOfSupply  string         `json:"place_of_supply"`
-	DiscountPaise  int64          `json:"discount_paise"`
-	RoundToRupee   bool           `json:"round_to_rupee"`
-	Notes          *string        `json:"notes"`
+	OutletID       uuid.UUID        `json:"outlet_id"`
+	OrderID        *uuid.UUID       `json:"order_id"`
+	CustomerName   string           `json:"customer_name"`
+	CustomerMobile *string          `json:"customer_mobile"`
+	CustomerEmail  *string          `json:"customer_email"`
+	CustomerGSTIN  *string          `json:"customer_gstin"`
+	PlaceOfSupply  string           `json:"place_of_supply"`
+	DiscountPaise  int64            `json:"discount_paise"`
+	RoundToRupee   bool             `json:"round_to_rupee"`
+	Notes          *string          `json:"notes"`
 	Items          []OrderItemInput `json:"items"`
-	Payments       []PaymentInput `json:"payments"`
+	Payments       []PaymentInput   `json:"payments"`
 }
 
 type CreateCreditNoteRequest struct {
-	Reason   string  `json:"reason"`
-	Full     bool    `json:"full"`
-	AmountPaise int64 `json:"amount_paise"`
+	Reason      string `json:"reason"`
+	Full        bool   `json:"full"`
+	AmountPaise int64  `json:"amount_paise"`
 }
 
 type RecordPaymentsRequest struct {

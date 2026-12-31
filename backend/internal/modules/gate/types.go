@@ -130,23 +130,23 @@ type PassUnit struct {
 }
 
 type GateEvent struct {
-	EventID       uuid.UUID       `json:"event_id"`
-	TenantID      uuid.UUID       `json:"tenant_id"`
-	SiteID        uuid.UUID       `json:"site_id"`
-	GateID        *uuid.UUID      `json:"gate_id,omitempty"`
-	PassID        *uuid.UUID      `json:"pass_id,omitempty"`
-	DestinationID *uuid.UUID      `json:"destination_id,omitempty"`
-	VisitorUserID uuid.UUID       `json:"visitor_user_id"`
-	GuardUserID   *uuid.UUID      `json:"guard_user_id,omitempty"`
-	VisitorName   string          `json:"visitor_name"`
-	VisitorMobile *string         `json:"visitor_mobile,omitempty"`
-	EventType     string          `json:"event_type"`
+	EventID          uuid.UUID       `json:"event_id"`
+	TenantID         uuid.UUID       `json:"tenant_id"`
+	SiteID           uuid.UUID       `json:"site_id"`
+	GateID           *uuid.UUID      `json:"gate_id,omitempty"`
+	PassID           *uuid.UUID      `json:"pass_id,omitempty"`
+	DestinationID    *uuid.UUID      `json:"destination_id,omitempty"`
+	VisitorUserID    uuid.UUID       `json:"visitor_user_id"`
+	GuardUserID      *uuid.UUID      `json:"guard_user_id,omitempty"`
+	VisitorName      string          `json:"visitor_name"`
+	VisitorMobile    *string         `json:"visitor_mobile,omitempty"`
+	EventType        string          `json:"event_type"`
 	Notes            *string         `json:"notes,omitempty"`
 	VisitorPhotoPath *string         `json:"visitor_photo_path,omitempty"`
 	VisitorPhotoURL  *string         `json:"visitor_photo_url,omitempty"`
 	Metadata         json.RawMessage `json:"metadata"`
-	OccurredAt    time.Time       `json:"occurred_at"`
-	CreatedAt     time.Time       `json:"created_at"`
+	OccurredAt       time.Time       `json:"occurred_at"`
+	CreatedAt        time.Time       `json:"created_at"`
 }
 
 type CreateSiteRequest struct {

@@ -356,7 +356,7 @@ func (s *Service) CreatePass(ctx context.Context, tenantID, actorID uuid.UUID, a
 			s.dispatchNotification(ctx, core.NotificationEvent{
 				TenantID:      tenantID,
 				Type:          "visitor_request",
-				Title:         fmt.Sprintf("Visitor for %s", targetUnit.UnitCode),
+				Title:         "Visitor for " + targetUnit.UnitCode,
 				Body:          fmt.Sprintf("%s (%s) requires gate approval", created.VisitorName, created.PassType),
 				PassID:        &created.PassID,
 				UnitID:        &targetUnit.UnitID,

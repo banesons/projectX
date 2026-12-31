@@ -181,7 +181,7 @@ func (m *memCore) GetTenantByID(_ context.Context, id uuid.UUID) (core.Tenant, e
 	return t, nil
 }
 func (m *memCore) ListUserTenants(_ context.Context, userID uuid.UUID) ([]core.Tenant, error) {
-	var out []core.Tenant
+	out := make([]core.Tenant, 0, len(m.tenants))
 	for _, tm := range m.memberships {
 		if tm.UserID == userID && tm.IsActive {
 			if t, ok := m.tenants[tm.TenantID]; ok {
@@ -257,7 +257,7 @@ func (m *memCore) SaveIdempotencyRecord(_ context.Context, tenantID, _ uuid.UUID
 	return nil
 }
 func (m *memCore) ListAllTenants(_ context.Context) ([]core.Tenant, error) {
-	var out []core.Tenant
+	out := make([]core.Tenant, 0, len(m.tenants))
 	for _, t := range m.tenants {
 		out = append(out, t)
 	}
@@ -276,7 +276,7 @@ func (m *memCore) IsSuperAdmin(_ context.Context, userID uuid.UUID) (bool, error
 	return ok && pa.IsActive, nil
 }
 func (m *memCore) ListPlatformAdmins(_ context.Context) ([]core.PlatformAdmin, error) {
-	var out []core.PlatformAdmin
+	out := make([]core.PlatformAdmin, 0, len(m.admins))
 	for _, pa := range m.admins {
 		u := m.users[pa.UserID]
 		pa.User = &u
@@ -707,9 +707,10 @@ func (m *memCore) GetGateDashboardSummary(_ context.Context, tenantID, _ uuid.UU
 		if p.TenantID != tenantID {
 			continue
 		}
-		if p.Status == "checked_in" {
+		switch p.Status {
+		case "checked_in":
 			out.CurrentlyInsideCount++
-		} else if p.Status == "pending" {
+		case "pending":
 			out.PendingApprovalsCount++
 		}
 		if p.EntryMode == "frequent_staff" && (p.Status == "approved" || p.Status == "checked_in" || p.Status == "checked_out") && p.ValidUntil.After(now) {
@@ -721,9 +722,10 @@ func (m *memCore) GetGateDashboardSummary(_ context.Context, tenantID, _ uuid.UU
 			continue
 		}
 		if !ev.CreatedAt.Before(fromUTC) && ev.CreatedAt.Before(toUTC) {
-			if ev.EventType == "checked_in" {
+			switch ev.EventType {
+			case "checked_in":
 				out.TodayCheckinsCount++
-			} else if ev.EventType == "checked_out" {
+			case "checked_out":
 				out.TodayCheckoutsCount++
 			}
 		}
@@ -953,7 +955,7 @@ func (m *memGate) CreatePassWithUnitsAndEvent(_ context.Context, tenantID, actor
 		}
 	}
 	m.passes[p.PassID] = p
-	var links []gate.PassUnit
+	links := make([]gate.PassUnit, 0, len(unitIDs))
 	for _, uid := range unitIDs {
 		links = append(links, gate.PassUnit{PassID: p.PassID, UnitID: uid, TenantID: tenantID, NotifyOnEntry: notifyOnEntry, CreatedAt: time.Now()})
 	}
@@ -1112,7 +1114,7 @@ func (m *memGate) UpdatePassCheckOutWithEvent(_ context.Context, tenantID, actor
 func (m *memGate) SetPassUnits(_ context.Context, tenantID, _ uuid.UUID, passID uuid.UUID, unitIDs []uuid.UUID, notifyOnEntry bool) ([]gate.PassUnit, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	var links []gate.PassUnit
+	links := make([]gate.PassUnit, 0, len(unitIDs))
 	for _, uid := range unitIDs {
 		links = append(links, gate.PassUnit{PassID: passID, UnitID: uid, TenantID: tenantID, NotifyOnEntry: notifyOnEntry, CreatedAt: time.Now()})
 	}
@@ -1622,9 +1624,10 @@ func (m *memPOS) UpdateKOTStatus(_ context.Context, tenantID, _, kotID uuid.UUID
 		hasInFlight := false
 		hasReady := false
 		for _, okot := range ord.KOTs {
-			if okot.Status == "pending" || okot.Status == "preparing" {
+			switch okot.Status {
+			case "pending", "preparing":
 				hasInFlight = true
-			} else if okot.Status == "ready" || okot.Status == "served" {
+			case "ready", "served":
 				hasReady = true
 			}
 		}

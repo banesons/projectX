@@ -91,29 +91,11 @@ func (s *Service) CreateUnit(ctx context.Context, tenantID, actorID uuid.UUID, a
 	if !isTenantAdminRole(actorRole, isSuperAdmin) {
 		return Unit{}, httpx.NewError(http.StatusForbidden, "insufficient_role", "only tenant owner or admin can create units")
 	}
-	norm, errItem := normalizeBulkUnitItem(BulkUnitItem{
-		BlockTower:    req.BlockTower,
-		Floor:         req.Floor,
-		UnitCode:      req.UnitCode,
-		Name:          req.Name,
-		UnitType:      req.UnitType,
-		OccupancyMode: req.OccupancyMode,
-		IsActive:      req.IsActive,
-		Metadata:      req.Metadata,
-	}, 1)
+	norm, errItem := normalizeBulkUnitItem(BulkUnitItem(req), 1)
 	if errItem != nil {
 		return Unit{}, httpx.NewError(http.StatusBadRequest, "invalid_unit", errItem.Message, errItem)
 	}
-	return s.repo.CreateUnit(ctx, tenantID, actorID, CreateUnitRequest{
-		BlockTower:    norm.BlockTower,
-		Floor:         norm.Floor,
-		UnitCode:      norm.UnitCode,
-		Name:          norm.Name,
-		UnitType:      norm.UnitType,
-		OccupancyMode: norm.OccupancyMode,
-		IsActive:      norm.IsActive,
-		Metadata:      norm.Metadata,
-	})
+	return s.repo.CreateUnit(ctx, tenantID, actorID, CreateUnitRequest(norm))
 }
 
 // GetUnit returns a unit by ID within the tenant.

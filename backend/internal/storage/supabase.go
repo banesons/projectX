@@ -64,7 +64,7 @@ func (s *SupabaseStorage) Upload(ctx context.Context, objectPath, contentType st
 	if err != nil {
 		return httpx.NewError(http.StatusBadGateway, "storage_upload_failed", "failed to reach Supabase Storage")
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
@@ -100,7 +100,7 @@ func (s *SupabaseStorage) CreateSignedURL(ctx context.Context, objectPath string
 	if err != nil {
 		return "", err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return "", fmt.Errorf("storage sign returned status %d", resp.StatusCode)
