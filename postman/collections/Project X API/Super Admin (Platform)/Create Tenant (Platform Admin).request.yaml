@@ -1,0 +1,27 @@
+$kind: http-request
+url: '{{base_url}}/v1/admin/tenants'
+method: POST
+headers:
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Platform Managed Org",
+      "address_line1": "Vakola Pipeline Road",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "pincode": "400055",
+      "latitude": 19.077444,
+      "longitude": 72.848778,
+      "geofence_radius_m": 200,
+      "modules": ["gate", "pos"]
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    pm.environment.set('tenant_id', pm.response.json().tenant_id);
+  language: text/javascript
+order: 2000

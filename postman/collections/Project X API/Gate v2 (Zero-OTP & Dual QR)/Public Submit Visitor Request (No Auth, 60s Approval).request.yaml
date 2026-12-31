@@ -1,0 +1,33 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/public/gate/requests'
+method: POST
+headers:
+- key: Content-Type
+  value: application/json
+auth:
+  type: noauth
+body:
+  type: json
+  content: |-
+    {
+      "token": "{{gate_qr_token}}",
+      "visitor_session_token": "{{visitor_session_token}}",
+      "unit_id": "{{unit_id}}",
+      "visitor_name": "Walk-In Visitor",
+      "visitor_mobile": "+919820012345",
+      "pass_type": "visitor",
+      "purpose": "Meeting resident",
+      "visitor_photo_path": "{{visitor_photo_path}}",
+      "latitude": 19.0822,
+      "longitude": 72.8417,
+      "accuracy_m": 12
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    const body = pm.response.json();
+    pm.environment.set('pass_id', body.pass_id);
+    pm.environment.set('poll_token', body.poll_token);
+  language: text/javascript
+order: 3000

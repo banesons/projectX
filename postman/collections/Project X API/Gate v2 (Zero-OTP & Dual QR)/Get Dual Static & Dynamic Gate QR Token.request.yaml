@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/gates/{{gate_id}}/qr-token'
+method: GET
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    const body = pm.response.json();
+    pm.environment.set('gate_qr_token', body.dynamic_token || body.static_qr_token);
+  language: text/javascript
+order: 1000

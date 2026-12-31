@@ -1,0 +1,16 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/passes/{{pass_id}}/units'
+method: PUT
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "unit_ids": ["{{unit_id}}"],
+      "notify_on_entry": true
+    }
+order: 12000

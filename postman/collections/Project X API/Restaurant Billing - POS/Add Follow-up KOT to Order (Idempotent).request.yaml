@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/orders/{{order_id}}/kots'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Idempotency-Key
+  value: '{{$guid}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "notes": "Extra portion",
+      "items": [
+        {
+          "menu_item_id": "{{menu_item_id}}",
+          "quantity": 1
+        }
+      ]
+    }
+order: 10000

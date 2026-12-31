@@ -1,0 +1,22 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/passes/{{pass_id}}/check-in'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "gate_id": "{{gate_id}}",
+      "notes": "ID verified at Main Gate"
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.expect(pm.response.json().pass.status).to.eql('checked_in');
+  language: text/javascript
+order: 15000

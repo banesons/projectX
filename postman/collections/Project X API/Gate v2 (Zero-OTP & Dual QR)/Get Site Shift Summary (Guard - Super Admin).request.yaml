@@ -1,0 +1,19 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/sites/{{site_id}}/summary'
+method: GET
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    const body = pm.response.json();
+    pm.expect(body).to.have.property('currently_inside_count');
+    pm.expect(body).to.have.property('pending_approvals_count');
+    pm.expect(body).to.have.property('today_checkins_count');
+    pm.expect(body).to.have.property('today_checkouts_count');
+    pm.expect(body).to.have.property('auto_checkouts_today');
+    pm.expect(body.currently_inside).to.be.an('array');
+  language: text/javascript
+order: 14000

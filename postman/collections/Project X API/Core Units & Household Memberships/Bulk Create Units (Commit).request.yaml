@@ -1,0 +1,41 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/core/units/bulk'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dryRun": false,
+      "units": [
+        {
+          "block_tower": "A",
+          "floor": "4",
+          "unit_code": "A-401",
+          "name": "Flat A-401",
+          "unit_type": "flat",
+          "occupancy_mode": "owner"
+        },
+        {
+          "block_tower": "A",
+          "floor": "4",
+          "unit_code": "A-402",
+          "name": "Flat A-402",
+          "unit_type": "flat",
+          "occupancy_mode": "owner"
+        }
+      ]
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    const body = pm.response.json();
+    pm.expect(body.upserted).to.be.above(0);
+    if (body.units && body.units.length > 0) { pm.environment.set('unit_id', body.units[0].unit_id); }
+  language: text/javascript
+order: 5000

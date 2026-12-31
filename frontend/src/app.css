@@ -1,0 +1,512 @@
+@import "tailwindcss";
+@import "./lib/dls/tokens.css";
+
+:root {
+	--bg-canvas: var(--dls-bg-canvas);
+	--bg-surface: var(--dls-bg-canvas);
+	--bg-subtle: var(--dls-bg-subtle);
+	--bg-rail: var(--dls-bg-rail);
+	--bg-rail-elevated: var(--dls-bg-hover);
+	--border-rail: var(--dls-border);
+	--ink-primary: var(--dls-ink-primary);
+	--ink-secondary: var(--dls-ink-secondary);
+	--ink-muted: var(--dls-ink-muted);
+	--hairline: var(--dls-border);
+	--hairline-strong: var(--dls-border-strong);
+
+	--accent-primary: var(--dls-action-bg);
+	--accent-primary-hover: var(--dls-action-hover);
+	--accent-soft: var(--dls-accent-soft);
+
+	--signal-ok: var(--dls-ok);
+	--signal-ok-soft: var(--dls-ok-soft);
+	--signal-warn: var(--dls-warn);
+	--signal-warn-soft: var(--dls-warn-soft);
+	--signal-danger: var(--dls-danger);
+	--signal-danger-soft: var(--dls-danger-soft);
+
+	/* Emil Kowalski custom easing curves & duration scale */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+	--dur-press: 140ms;
+	--dur-popover: 180ms;
+	--dur-indicator: 220ms;
+	--dur-enter: 240ms;
+	--dur-modal: 260ms;
+	--dur-drawer: 320ms;
+}
+
+@layer base {
+	html {
+		font-family: var(--dls-font-sans);
+		background-color: var(--dls-bg-canvas);
+		color: var(--dls-ink-primary);
+		-webkit-tap-highlight-color: transparent;
+		scrollbar-color: var(--dls-border-strong) var(--dls-bg-canvas);
+		scrollbar-width: thin;
+	}
+
+	body {
+		background-color: var(--dls-bg-canvas);
+		color: var(--dls-ink-primary);
+		line-height: 1.55;
+		caret-color: var(--dls-ink-primary);
+	}
+
+	::selection {
+		background-color: #0a0a0b;
+		color: #ffffff;
+	}
+
+	code,
+	pre,
+	.font-mono {
+		font-family: var(--dls-font-mono);
+	}
+
+	a {
+		text-underline-offset: 3px;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--dls-ink-primary);
+		outline-offset: 2px;
+	}
+}
+
+.tabular-nums {
+	font-variant-numeric: tabular-nums;
+}
+
+/* Tactile press feedback (140ms strong ease-out, compositor-only transform) */
+.btn-tactile {
+	transition:
+		transform var(--dur-press) var(--ease-out),
+		background-color 140ms ease,
+		border-color 140ms ease,
+		color 140ms ease,
+		opacity 140ms ease;
+}
+
+.btn-tactile:active:not(:disabled) {
+	transform: scale(0.985);
+}
+
+.btn-arrow-icon {
+	display: inline-flex;
+	transition: transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.btn-arrow-trigger:hover:not(:disabled) .btn-arrow-icon {
+		transform: translateX(3px);
+	}
+}
+
+.tile-interactive {
+	transition:
+		transform var(--dur-press) var(--ease-out),
+		border-color 140ms ease,
+		background-color 140ms ease;
+}
+
+.tile-interactive:active:not(:disabled) {
+	transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.tile-interactive:hover:not(:disabled) {
+		border-color: var(--dls-ink-primary);
+		background-color: var(--dls-bg-subtle);
+	}
+}
+
+.nav-link {
+	transition:
+		background-color 120ms ease,
+		color 120ms ease;
+}
+
+/* Shared sliding active indicator (GPU transform only) */
+.nav-indicator {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	height: 2px;
+	width: 100%;
+	transform-origin: left center;
+	transition:
+		transform var(--dur-indicator) var(--ease-out),
+		opacity 140ms ease;
+	will-change: transform;
+	pointer-events: none;
+}
+
+.surface-panel {
+	background-color: var(--dls-bg-canvas);
+	border: 1px solid var(--dls-border);
+	border-radius: 0px;
+}
+
+.field-input {
+	width: 100%;
+	height: var(--dls-control-md);
+	border-radius: 0px;
+	border: 1px solid var(--dls-border-strong);
+	background-color: var(--dls-bg-canvas);
+	color: var(--dls-ink-primary);
+	padding: 0 1rem;
+	font-size: 0.875rem;
+	line-height: 1.25;
+	transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+textarea.field-input {
+	height: auto;
+	padding: 0.75rem 1rem;
+	line-height: 1.5;
+}
+
+.field-input:focus {
+	outline: none;
+	border-color: var(--dls-ink-primary);
+}
+
+.field-input::placeholder {
+	color: var(--dls-ink-muted);
+}
+
+/* Staggered editorial entrance (CSS-only, never blocks interaction, capped < 250ms delay) */
+@keyframes dls-fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes dls-fade-only {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+.dls-enter {
+	animation: dls-fade-up var(--dur-enter) var(--ease-out) both;
+}
+
+.dls-stagger > * {
+	animation: dls-fade-up var(--dur-enter) var(--ease-out) both;
+}
+.dls-stagger > *:nth-child(2) { animation-delay: 35ms; }
+.dls-stagger > *:nth-child(3) { animation-delay: 70ms; }
+.dls-stagger > *:nth-child(4) { animation-delay: 105ms; }
+.dls-stagger > *:nth-child(5) { animation-delay: 140ms; }
+.dls-stagger > *:nth-child(6) { animation-delay: 175ms; }
+.dls-stagger > *:nth-child(n + 7) { animation-delay: 175ms; }
+
+/* Live SSE indicator pulse (compositor-only opacity) */
+@keyframes dls-live-pulse {
+	0%, 100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.3;
+	}
+}
+
+.dls-live-dot {
+	animation: dls-live-pulse 1.8s var(--ease-in-out) infinite;
+}
+
+/* Subtle KPI value refresh reveal */
+@keyframes dls-kpi-tick {
+	from {
+		opacity: 0.45;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.dls-kpi-value {
+	animation: dls-kpi-tick 200ms var(--ease-out) both;
+}
+
+/* Origin-aware custom dropdown / popover (scale 0.97 + -4px, 180ms) */
+.motion-popover {
+	transform-origin: top center;
+	opacity: 1;
+	transform: translateY(0) scale(1);
+	transition:
+		opacity var(--dur-popover) var(--ease-out),
+		transform var(--dur-popover) var(--ease-out);
+}
+
+.motion-popover-right {
+	transform-origin: top right;
+}
+
+@starting-style {
+	.motion-popover {
+		opacity: 0;
+		transform: translateY(-4px) scale(0.97);
+	}
+}
+
+/* Interruptible entry motion via @starting-style (no scale(0), no keyframes restart) */
+.motion-backdrop {
+	opacity: 1;
+	transition: opacity 220ms var(--ease-out);
+}
+
+@starting-style {
+	.motion-backdrop {
+		opacity: 0;
+	}
+}
+
+.motion-dialog {
+	transform-origin: center;
+	opacity: 1;
+	transform: translateY(0) scale(1);
+	transition:
+		opacity var(--dur-modal) var(--ease-out),
+		transform var(--dur-modal) var(--ease-out);
+}
+
+@starting-style {
+	.motion-dialog {
+		opacity: 0;
+		transform: translateY(8px) scale(0.96);
+	}
+}
+
+.motion-drawer-right {
+	transform: translateX(0);
+	opacity: 1;
+	transition:
+		transform var(--dur-drawer) var(--ease-drawer),
+		opacity 220ms var(--ease-out);
+}
+
+@starting-style {
+	.motion-drawer-right {
+		transform: translateX(100%);
+		opacity: 0.4;
+	}
+}
+
+.motion-drawer-left {
+	transform: translateX(0);
+	transition: transform 300ms var(--ease-drawer);
+}
+
+@starting-style {
+	.motion-drawer-left {
+		transform: translateX(-100%);
+	}
+}
+
+.motion-banner {
+	opacity: 1;
+	transform: translateY(0);
+	transition:
+		opacity 220ms var(--ease-out),
+		transform 220ms var(--ease-out);
+}
+
+@starting-style {
+	.motion-banner {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+
+.motion-reveal {
+	opacity: 1;
+	transform: scale(1);
+	transition:
+		opacity 220ms var(--ease-out),
+		transform 220ms var(--ease-out);
+}
+
+@starting-style {
+	.motion-reveal {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+}
+
+.ring-progress {
+	transition: stroke-dashoffset 280ms var(--ease-out);
+}
+
+/* Open editorial hairline list row */
+.dls-row {
+	border-bottom: 1px solid var(--dls-border);
+	transition: background-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.dls-row:hover {
+		background-color: var(--dls-bg-subtle);
+	}
+}
+
+/* GPU-composited square shimmer skeleton */
+@keyframes dls-shimmer {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(100%);
+	}
+}
+
+.dls-skeleton {
+	position: relative;
+	overflow: hidden;
+	background-color: #f1f1f3;
+	border-radius: 0px;
+}
+
+.dls-skeleton::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	transform: translateX(-100%);
+	background: linear-gradient(
+		90deg,
+		rgba(255, 255, 255, 0) 0%,
+		rgba(255, 255, 255, 0.65) 50%,
+		rgba(255, 255, 255, 0) 100%
+	);
+	animation: dls-shimmer 1.4s ease-in-out infinite;
+	will-change: transform;
+}
+
+/* Reduced motion: gentler opacity-only transitions, drop positional motion */
+@media (prefers-reduced-motion: reduce) {
+	.dls-skeleton::after {
+		animation: none;
+		display: none;
+	}
+	.btn-tactile:active:not(:disabled),
+	.tile-interactive:active:not(:disabled),
+	.btn-arrow-trigger:hover:not(:disabled) .btn-arrow-icon {
+		transform: none;
+	}
+
+	.dls-enter,
+	.dls-stagger > *,
+	.dls-kpi-value {
+		animation-name: dls-fade-only;
+		animation-delay: 0ms;
+		animation-duration: 180ms;
+	}
+
+	.dls-live-dot {
+		animation: none;
+		opacity: 1;
+	}
+
+	.nav-indicator {
+		transition: opacity 160ms ease;
+	}
+
+	.motion-popover,
+	.motion-dialog,
+	.motion-drawer-right,
+	.motion-drawer-left,
+	.motion-banner,
+	.motion-reveal {
+		transition: opacity 180ms ease;
+	}
+
+	@starting-style {
+		.motion-popover,
+		.motion-dialog,
+		.motion-drawer-right,
+		.motion-drawer-left,
+		.motion-banner,
+		.motion-reveal {
+			transform: none;
+			opacity: 0;
+		}
+	}
+}
+
+/* Print Styles (Preserved for A4 Gate Posters & 58mm/80mm Thermal Receipts) */
+.print-only {
+	display: none;
+}
+
+@media print {
+	@page {
+		margin: 4mm;
+	}
+
+	body {
+		background: #ffffff !important;
+		color: #000000 !important;
+	}
+
+	.no-print {
+		display: none !important;
+	}
+
+	.print-only {
+		display: block !important;
+	}
+
+	.dls-enter,
+	.dls-stagger > *,
+	.dls-kpi-value,
+	.dls-live-dot,
+	.dls-skeleton::after {
+		animation: none !important;
+		opacity: 1 !important;
+		transform: none !important;
+	}
+
+	.dls-bg-grid,
+	.dls-bg-grid-nodes::before,
+	.dls-hero-wash {
+		background-image: none !important;
+		background: #ffffff !important;
+	}
+
+	.thermal-receipt-58 {
+		width: 58mm !important;
+		max-width: 58mm !important;
+		font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+		font-size: 10px !important;
+		line-height: 1.3 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		box-shadow: none !important;
+		border: none !important;
+	}
+
+	.thermal-receipt-80 {
+		width: 80mm !important;
+		max-width: 80mm !important;
+		font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+		font-size: 11px !important;
+		line-height: 1.35 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		box-shadow: none !important;
+		border: none !important;
+	}
+}

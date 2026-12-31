@@ -1,0 +1,14 @@
+$kind: http-request
+name: Lookup Master User (by mobile/email)
+url: '{{base_url}}/api/v1/core/users/lookup?mobile=%2B919900112233'
+method: GET
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.expect(pm.response.json()).to.have.property('user_id');
+  language: text/javascript
+order: 7000

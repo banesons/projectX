@@ -1,0 +1,240 @@
+:root {
+	/* Fonts */
+	--dls-font-sans: 'Arimo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--dls-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+	/* 4px Spacing Scale */
+	--dls-space-1: 4px;
+	--dls-space-2: 8px;
+	--dls-space-3: 12px;
+	--dls-space-4: 16px;
+	--dls-space-5: 20px;
+	--dls-space-6: 24px;
+	--dls-space-8: 32px;
+	--dls-space-10: 40px;
+	--dls-space-12: 48px;
+	--dls-space-16: 64px;
+	--dls-space-20: 80px;
+
+	/* Unified Editorial Layout Rhythm */
+	--dls-section-gap: 64px;
+	--dls-page-x-mobile: 24px;
+	--dls-page-x-tablet: 40px;
+	--dls-page-x-desktop: 56px;
+	--dls-page-top: 48px;
+	--dls-page-bottom: 96px;
+	--dls-card-padding: 32px;
+	--dls-card-padding-spacious: 40px;
+	--dls-grid-gutter: 24px;
+
+	/* Locked Control Heights */
+	--dls-control-sm: 36px;
+	--dls-control-md: 44px;
+	--dls-control-lg: 52px;
+
+	/* Strict 0px Square Geometry (DLS v2.2) */
+	--dls-radius: 0px;
+	--dls-radius-none: 0px;
+	--dls-radius-sm: 0px;
+	--dls-radius-md: 0px;
+	--dls-radius-lg: 0px;
+	--dls-radius-pill: 0px;
+
+	/* Surfaces & Borders */
+	--dls-bg-canvas: #ffffff;
+	--dls-bg-subtle: #fafafa;
+	--dls-bg-rail: #fafafa;
+	--dls-bg-hover: #f1f1f3;
+	--dls-border: #e6e6e9;
+	--dls-border-strong: #c8c8d0;
+
+	/* Ink & Actions */
+	--dls-ink-primary: #0a0a0b;
+	--dls-ink-secondary: #4e525b;
+	--dls-ink-muted: #8a8e98;
+	--dls-action-bg: #0a0a0b;
+	--dls-action-hover: #232428;
+
+	/* Editorial Accent & Signals */
+	--dls-accent: #e85d2a;
+	--dls-accent-hover: #cf4e1f;
+	--dls-accent-soft: #fff3ee;
+	--dls-ok: #0e7c5b;
+	--dls-ok-soft: #e8f6f1;
+	--dls-warn: #b45309;
+	--dls-warn-soft: #fef5e7;
+	--dls-danger: #c81e3a;
+	--dls-danger-soft: #fdecef;
+}
+
+/* Single Canonical Alignment Container (Top Nav, Sub-Nav, Main) */
+.dls-container {
+	width: 100%;
+	max-width: 1440px;
+	margin-inline: auto;
+	padding-inline: 1.5rem;
+}
+
+@media (min-width: 640px) {
+	.dls-container {
+		padding-inline: 2.5rem;
+	}
+}
+
+@media (min-width: 1024px) {
+	.dls-container {
+		padding-inline: 3.5rem;
+	}
+}
+
+/* Semantic Typography Classes (layered so Tailwind utilities like text-white always win) */
+@layer components {
+	.dls-monumental {
+		font-family: var(--dls-font-sans);
+		font-size: clamp(3.5rem, 8.5vw, 7.25rem);
+		font-weight: 700;
+		line-height: 0.94;
+		letter-spacing: -0.055em;
+		color: var(--dls-ink-primary);
+	}
+
+	.dls-display {
+		font-family: var(--dls-font-sans);
+		font-size: clamp(2.5rem, 5vw, 4.5rem);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.045em;
+		color: var(--dls-ink-primary);
+	}
+
+	.dls-h1 {
+		font-family: var(--dls-font-sans);
+		font-size: clamp(2rem, 3.5vw, 3.25rem);
+		font-weight: 700;
+		line-height: 1.05;
+		letter-spacing: -0.035em;
+		color: var(--dls-ink-primary);
+	}
+
+	.dls-h2 {
+		font-family: var(--dls-font-sans);
+		font-size: 1.5rem;
+		font-weight: 700;
+		line-height: 1.12;
+		letter-spacing: -0.025em;
+		color: var(--dls-ink-primary);
+	}
+
+	.dls-h3 {
+		font-family: var(--dls-font-sans);
+		font-size: 1.125rem;
+		font-weight: 600;
+		line-height: 1.25;
+		letter-spacing: -0.015em;
+		color: var(--dls-ink-primary);
+	}
+
+	.dls-body-lg {
+		font-family: var(--dls-font-sans);
+		font-size: 1rem;
+		font-weight: 400;
+		line-height: 1.6;
+		letter-spacing: -0.005em;
+		color: var(--dls-ink-secondary);
+	}
+
+	.dls-body {
+		font-family: var(--dls-font-sans);
+		font-size: 0.9375rem;
+		font-weight: 400;
+		line-height: 1.55;
+		color: var(--dls-ink-primary);
+	}
+
+	.dls-body-sm {
+		font-family: var(--dls-font-sans);
+		font-size: 0.8125rem;
+		font-weight: 400;
+		line-height: 1.45;
+		color: var(--dls-ink-secondary);
+	}
+
+	.dls-eyebrow {
+		font-family: var(--dls-font-sans);
+		font-size: 0.6875rem;
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+		color: var(--dls-ink-muted);
+	}
+
+	.dls-kpi {
+		font-family: var(--dls-font-sans);
+		font-size: clamp(2.25rem, 3.2vw, 3.5rem);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		font-variant-numeric: tabular-nums;
+		color: var(--dls-ink-primary);
+	}
+
+	.dls-muted-inline {
+		color: var(--dls-ink-muted);
+	}
+
+	@media (min-width: 640px) {
+		.dls-h2 {
+			font-size: 2rem;
+		}
+		.dls-h3 {
+			font-size: 1.25rem;
+		}
+		.dls-body-lg {
+			font-size: 1.0625rem;
+		}
+	}
+}
+
+/* Architectural hairline grid utility */
+.dls-hairline-grid {
+	border-top: 1px solid var(--dls-border);
+	border-left: 1px solid var(--dls-border);
+}
+
+.dls-hairline-cell {
+	border-right: 1px solid var(--dls-border);
+	border-bottom: 1px solid var(--dls-border);
+}
+
+/* Big-Box Architectural Surface Grid (160px x 160px Hairlines + Intersection Crosshairs) */
+.dls-bg-grid {
+	background-image:
+		linear-gradient(to right, rgba(10, 10, 11, 0.055) 1px, transparent 1px),
+		linear-gradient(to bottom, rgba(10, 10, 11, 0.055) 1px, transparent 1px);
+	background-size: 160px 160px;
+}
+
+.dls-bg-grid-nodes {
+	position: relative;
+	isolation: isolate;
+}
+
+.dls-bg-grid-nodes::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M0 0.5H160M0.5 0V160' stroke='rgba(10,10,11,0.055)' stroke-width='1' fill='none'/%3E%3Cpath d='M0 0H4M0 0V4M156 0H160M160 0V4M0 156V160M0 160H4M156 160H160M160 156V160' stroke='rgba(10,10,11,0.14)' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+	background-size: 160px 160px;
+	-webkit-mask-image: radial-gradient(ellipse 95% 85% at 50% 0%, #000 38%, transparent 100%);
+	mask-image: radial-gradient(ellipse 95% 85% at 50% 0%, #000 38%, transparent 100%);
+}
+
+.dls-hero-wash {
+	background-image:
+		radial-gradient(65% 85% at 80% 0%, rgba(232, 93, 42, 0.035) 0%, rgba(244, 245, 247, 0.45) 45%, rgba(255, 255, 255, 0) 100%),
+		linear-gradient(180deg, rgba(248, 248, 250, 0.65) 0%, #ffffff 100%);
+}

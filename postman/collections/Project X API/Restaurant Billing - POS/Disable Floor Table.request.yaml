@@ -1,0 +1,13 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/tables/{{table_id}}'
+method: DELETE
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.expect(pm.response.json().is_active).to.eql(false);
+  language: text/javascript
+order: 2800

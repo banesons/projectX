@@ -1,0 +1,18 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/passes/verify-code'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "site_id": "{{site_id}}",
+      "gate_id": "{{gate_id}}",
+      "code": "{{pass_code}}",
+      "check_in": true
+    }
+order: 9000

@@ -1,0 +1,32 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/public/gate/otp/verify'
+method: POST
+headers:
+- key: Content-Type
+  value: application/json
+auth:
+  type: noauth
+body:
+  type: json
+  content: |-
+    {
+      "token": "{{gate_qr_token}}",
+      "mobile": "+919820012345",
+      "otp": "121212",
+      "latitude": 19.0822,
+      "longitude": 72.8417,
+      "accuracy_m": 12
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    const body = pm.response.json();
+    pm.expect(body.visitor_session_token).to.be.a('string');
+    pm.expect(body.units).to.be.an('array');
+    pm.environment.set('visitor_session_token', body.visitor_session_token);
+    if (body.units && body.units.length > 0 && !pm.environment.get('unit_id')) {
+      pm.environment.set('unit_id', body.units[0].unit_id);
+    }
+  language: text/javascript
+order: 2700

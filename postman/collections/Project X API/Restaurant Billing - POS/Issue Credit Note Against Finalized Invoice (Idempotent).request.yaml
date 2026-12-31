@@ -1,0 +1,27 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/invoices/{{invoice_id}}/credit-notes'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Idempotency-Key
+  value: '{{$guid}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "reason": "Customer cancelled item after billing",
+      "full": true
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    const body = pm.response.json();
+    pm.expect(body.document_type).to.eql('credit_note');
+    pm.expect(body.parent_invoice_id).to.eql(pm.environment.get('invoice_id'));
+    pm.expect(body.total_paise).to.be.below(0);
+  language: text/javascript
+order: 16000

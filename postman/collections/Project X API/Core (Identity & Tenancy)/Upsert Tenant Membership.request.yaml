@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/core/memberships'
+method: PUT
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "user_name": "Main Gate Guard",
+      "user_mobile": "+919900112233",
+      "role": "guard",
+      "is_active": true,
+      "metadata": { "shift": "day" }
+    }
+scripts:
+- type: afterResponse
+  code: pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+  language: text/javascript
+order: 8000

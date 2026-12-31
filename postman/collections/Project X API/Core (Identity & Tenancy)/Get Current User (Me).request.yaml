@@ -1,0 +1,17 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/core/me'
+method: GET
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    const body = pm.response.json();
+    pm.test('Locked user contract fields present', function () {
+      pm.expect(body).to.have.property('user_id');
+      pm.expect(body).to.have.property('user_name');
+      pm.expect(body).to.have.property('isActive');
+      pm.expect(body).to.have.property('isVerified');
+      pm.expect(body).to.have.property('accountType');
+    });
+  language: text/javascript
+order: 2000

@@ -1,0 +1,31 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/menu-items'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "outlet_id": "{{outlet_id}}",
+      "category_id": "{{category_id}}",
+      "sku": "PAN-TIKKA-01",
+      "name": "Paneer Tikka Masala",
+      "price_paise": 34000,
+      "tax_rate_bps": 500,
+      "hsn_sac_code": "996331",
+      "is_veg": true,
+      "is_available": true
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    const body = pm.response.json();
+    pm.environment.set('menu_item_id', body.item_id);
+    pm.expect(body.price_paise).to.be.a('number');
+  language: text/javascript
+order: 5000

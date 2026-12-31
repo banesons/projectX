@@ -1,0 +1,29 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/passes/frequent-staff'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "site_id": "{{site_id}}",
+      "unit_ids": ["{{unit_id}}"],
+      "visitor_name": "Sunita Devi",
+      "visitor_mobile": "+919820055566",
+      "pass_type": "staff",
+      "purpose": "Househelp / Maid",
+      "schedule": { "days": [1, 2, 3, 4, 5, 6], "start": "07:00", "end": "20:00" }
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    const body = pm.response.json();
+    pm.environment.set('pass_id', body.pass.pass_id);
+    pm.environment.set('pass_code', body.pass.pass_code);
+  language: text/javascript
+order: 10000

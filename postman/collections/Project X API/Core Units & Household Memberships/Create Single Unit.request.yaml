@@ -1,0 +1,26 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/core/units'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "block_tower": "A",
+      "floor": "4",
+      "unit_code": "A-404",
+      "name": "Flat A-404",
+      "unit_type": "flat",
+      "occupancy_mode": "owner"
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    pm.environment.set('unit_id', pm.response.json().unit_id);
+  language: text/javascript
+order: 2000

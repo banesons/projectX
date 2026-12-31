@@ -1,0 +1,15 @@
+{$API_DOMAIN} {
+	@sse path /api/v1/gate/notifications/stream /v1/gate/notifications/stream
+	handle @sse {
+		reverse_proxy api:8080 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode gzip zstd
+		reverse_proxy api:8080 {
+			flush_interval -1
+		}
+	}
+}

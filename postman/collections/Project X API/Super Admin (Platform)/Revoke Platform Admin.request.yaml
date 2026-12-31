@@ -1,0 +1,4 @@
+$kind: http-request
+url: '{{base_url}}/v1/admin/platform-admins/{{admin_user_id}}'
+method: DELETE
+order: 7000

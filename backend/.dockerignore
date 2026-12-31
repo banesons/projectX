@@ -1,0 +1,11 @@
+.env
+.env.*
+bin/
+tmp/
+*.exe
+*.out
+*.test
+*_test.go
+internal/integration/
+.DS_Store
+.git/

@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/public/gate/scan?token={{gate_qr_token}}'
+method: GET
+auth:
+  type: noauth
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    const body = pm.response.json();
+    pm.expect(body.units).to.be.undefined;
+    pm.expect(body.geofence_required).to.be.a('boolean');
+  language: text/javascript
+order: 2000

@@ -1,0 +1,15 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/core/dashboard'
+method: GET
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    const json = pm.response.json();
+    pm.expect(json.tenant_id).to.eql(pm.environment.get('tenant_id'));
+    pm.expect(json.core).to.be.an('object');
+  language: text/javascript
+order: 13000

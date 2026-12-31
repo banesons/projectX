@@ -1,0 +1,19 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/passes/{{pass_id}}/photo'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+body:
+  type: formdata
+  content:
+  - type: file
+    key: photo
+    src: ''
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.expect(pm.response.json()).to.have.property('visitor_photo_path');
+  language: text/javascript
+order: 9500

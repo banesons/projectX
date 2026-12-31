@@ -1,0 +1,32 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/passes'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "site_id": "{{site_id}}",
+      "destination_id": "{{destination_id}}",
+      "visitor_name": "Rohan Mehta",
+      "visitor_mobile": "+919820011223",
+      "pass_type": "visitor",
+      "purpose": "Family visit",
+      "vehicle_number": "MH01AB1234",
+      "pre_approve": false,
+      "metadata": { "flat_number": "A-402", "company": "Personal" }
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    const body = pm.response.json();
+    pm.environment.set('pass_id', body.pass_id);
+    pm.environment.set('pass_code', body.pass_code);
+    pm.expect(body.status).to.eql('pending');
+  language: text/javascript
+order: 7000

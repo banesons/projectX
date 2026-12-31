@@ -1,0 +1,9 @@
+$kind: collection
+id: a9f8e7d6-5c4b-4a32-9101-222222222222
+name: Project X API
+description: Backend-First API contract for Project X Multi-Vertical Operations Platform (Core, Gate Management, Restaurant Billing / POS).
+auth:
+  type: bearer
+  credentials:
+  - key: token
+    value: '{{access_token}}'

@@ -1,0 +1,27 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/tables'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "outlet_id": "{{outlet_id}}",
+      "floor_section": "Main Hall",
+      "table_code": "T1",
+      "capacity": 4,
+      "sort_order": 1
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    const body = pm.response.json();
+    pm.environment.set('table_id', body.table_id);
+    pm.expect(body.occupancy_status).to.eql('free');
+  language: text/javascript
+order: 2500

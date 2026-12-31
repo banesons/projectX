@@ -1,0 +1,27 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/outlets'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Spice Route Cafe",
+      "code": "SRC-BOM",
+      "gstin": "27AABCB1234F1Z5",
+      "state_code": "27",
+      "address": "Lower Parel, Mumbai",
+      "phone": "+912240001122",
+      "invoice_prefix": "SRC"
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    pm.environment.set('outlet_id', pm.response.json().outlet_id);
+  language: text/javascript
+order: 1000

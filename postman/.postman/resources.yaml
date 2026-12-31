@@ -1,0 +1,9 @@
+# Use this workspace to collaborate
+workspace:
+  id: d4f285fd-47c9-421f-8407-c137c2f8a0e5
+
+localResources:
+  collections:
+    - ../collections/Project X API
+  environments:
+    - ../environments/Project X - Local.environment.yaml

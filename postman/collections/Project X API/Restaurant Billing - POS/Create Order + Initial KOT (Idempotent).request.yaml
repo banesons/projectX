@@ -1,0 +1,39 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/orders'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Idempotency-Key
+  value: '{{$guid}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "outlet_id": "{{outlet_id}}",
+      "order_type": "dine_in",
+      "table_label": "T-04",
+      "customer_name": "Ananya Sharma",
+      "customer_mobile": "+919811122233",
+      "discount_paise": 0,
+      "items": [
+        {
+          "menu_item_id": "{{menu_item_id}}",
+          "quantity": 2,
+          "notes": "Less spicy"
+        }
+      ]
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    const body = pm.response.json();
+    pm.environment.set('order_id', body.order_id);
+    if (body.kots && body.kots.length > 0) {
+      pm.environment.set('kot_id', body.kots[0].kot_id);
+    }
+  language: text/javascript
+order: 7000

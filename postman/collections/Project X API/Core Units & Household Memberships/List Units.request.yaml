@@ -1,0 +1,19 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/core/units'
+method: GET
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    const units = pm.response.json().units;
+    pm.expect(units).to.be.an('array');
+    if (units.length > 0) {
+      pm.expect(units[0]).to.have.property('member_count');
+      pm.expect(units[0]).to.have.property('active_occupant_count');
+      pm.expect(units[0].members).to.be.an('array');
+    }
+  language: text/javascript
+order: 1000

@@ -1,0 +1,7 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/kots/stream?access_token={{access_token}}&tenant_id={{tenant_id}}'
+method: GET
+headers:
+- key: Accept
+  value: text/event-stream
+order: 11500

@@ -1,0 +1,13 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/core/audit-logs?limit=25&offset=0'
+method: GET
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.expect(pm.response.json().audit_logs).to.be.an('array');
+  language: text/javascript
+order: 12000

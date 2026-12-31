@@ -1,0 +1,7 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/outlets/{{outlet_id}}/categories'
+method: GET
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+order: 4000

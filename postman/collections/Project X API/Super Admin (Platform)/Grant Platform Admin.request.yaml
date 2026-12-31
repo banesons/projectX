@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{base_url}}/v1/admin/platform-admins'
+method: POST
+headers:
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "user_email": "ops-admin@company.com",
+      "notes": "Platform operations lead"
+    }
+order: 6000

@@ -1,0 +1,144 @@
+.PHONY: lan tunnel dev
+
+API_PORT ?= 8080
+WEB_PORT ?= 5173
+
+lan:
+	@bash -euo pipefail -c '\
+	LAN_IP="$$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)"; \
+	if [[ -z "$$LAN_IP" ]]; then \
+		echo "Error: Could not detect LAN Wi-Fi IP on en0 or en1." >&2; \
+		exit 1; \
+	fi; \
+	PIDS=""; \
+	cleanup() { \
+		trap - INT TERM EXIT; \
+		for p in $$PIDS; do \
+			pkill -P "$$p" 2>/dev/null || true; \
+			kill "$$p" 2>/dev/null || true; \
+		done; \
+	}; \
+	trap cleanup INT TERM EXIT; \
+	echo "Starting Go API (:$(API_PORT)) and SvelteKit (0.0.0.0:$(WEB_PORT)) for LAN testing..."; \
+	(cd backend && go run ./cmd/api) & \
+	BE_PID="$$!"; \
+	PIDS="$$PIDS $$BE_PID"; \
+	(cd frontend && npx vite dev --host 0.0.0.0 --port $(WEB_PORT)) & \
+	FE_PID="$$!"; \
+	PIDS="$$PIDS $$FE_PID"; \
+	for i in $$(seq 1 60); do \
+		if ! kill -0 "$$BE_PID" 2>/dev/null; then \
+			echo "Error: Go API failed to start." >&2; \
+			exit 1; \
+		fi; \
+		if ! kill -0 "$$FE_PID" 2>/dev/null; then \
+			echo "Error: Vite dev server failed to start." >&2; \
+			exit 1; \
+		fi; \
+		if curl -sf "http://127.0.0.1:$(API_PORT)/healthz" >/dev/null 2>&1 && curl -sf "http://127.0.0.1:$(WEB_PORT)/" >/dev/null 2>&1; then \
+			break; \
+		fi; \
+		sleep 0.5; \
+	done; \
+	echo ""; \
+	echo "=================================================================="; \
+	echo " Project X LAN Mobile Testing Ready"; \
+	echo "  App Home   : http://$${LAN_IP}:$(WEB_PORT)"; \
+	echo "  Guard Desk : http://$${LAN_IP}:$(WEB_PORT)/gate/guard"; \
+	echo "  API Proxy  : Same-origin -> http://127.0.0.1:$(API_PORT)"; \
+	echo "  Press Ctrl+C to stop both servers."; \
+	echo "=================================================================="; \
+	echo ""; \
+	wait'
+
+tunnel:
+	@bash -euo pipefail -c '\
+	if ! command -v cloudflared >/dev/null 2>&1; then \
+		echo "cloudflared is required for HTTPS tunnel mobile testing."; \
+		echo "Install on macOS with: brew install cloudflared"; \
+		exit 1; \
+	fi; \
+	TMP_LOG="$$(mktemp -t projectx-cloudflared.XXXXXX)"; \
+	PIDS=""; \
+	cleanup() { \
+		trap - INT TERM EXIT; \
+		rm -f "$$TMP_LOG"; \
+		for p in $$PIDS; do \
+			pkill -P "$$p" 2>/dev/null || true; \
+			kill "$$p" 2>/dev/null || true; \
+		done; \
+	}; \
+	trap cleanup INT TERM EXIT; \
+	echo "Starting Go API (:$(API_PORT)), SvelteKit (:$(WEB_PORT)), and Cloudflare Tunnel..."; \
+	(cd backend && go run ./cmd/api) & \
+	BE_PID="$$!"; \
+	PIDS="$$PIDS $$BE_PID"; \
+	(cd frontend && npx vite dev --host 0.0.0.0 --port $(WEB_PORT)) & \
+	FE_PID="$$!"; \
+	PIDS="$$PIDS $$FE_PID"; \
+	for i in $$(seq 1 60); do \
+		if ! kill -0 "$$BE_PID" 2>/dev/null; then \
+			echo "Error: Go API failed to start." >&2; \
+			exit 1; \
+		fi; \
+		if ! kill -0 "$$FE_PID" 2>/dev/null; then \
+			echo "Error: Vite dev server failed to start." >&2; \
+			exit 1; \
+		fi; \
+		if curl -sf "http://127.0.0.1:$(API_PORT)/healthz" >/dev/null 2>&1 && curl -sf "http://localhost:$(WEB_PORT)/" >/dev/null 2>&1; then \
+			break; \
+		fi; \
+		sleep 0.5; \
+	done; \
+	cloudflared tunnel --url "http://localhost:$(WEB_PORT)" >"$$TMP_LOG" 2>&1 & \
+	CF_PID="$$!"; \
+	PIDS="$$PIDS $$CF_PID"; \
+	TUNNEL_URL=""; \
+	for i in $$(seq 1 60); do \
+		TUNNEL_URL="$$(grep -Eo "https://[a-zA-Z0-9-]+\.trycloudflare\.com" "$$TMP_LOG" | grep -v "api\.trycloudflare\.com" | head -n 1 || true)"; \
+		if [[ -n "$$TUNNEL_URL" ]]; then \
+			break; \
+		fi; \
+		if ! kill -0 "$$CF_PID" 2>/dev/null; then \
+			echo "cloudflared exited unexpectedly:" >&2; \
+			cat "$$TMP_LOG" >&2; \
+			exit 1; \
+		fi; \
+		sleep 0.5; \
+	done; \
+	echo ""; \
+	echo "=================================================================="; \
+	if [[ -n "$$TUNNEL_URL" ]]; then \
+		echo " Project X HTTPS Mobile Tunnel Ready (GPS + Web Push enabled!)"; \
+		echo "  App Home   : $$TUNNEL_URL"; \
+		echo "  Guard Desk : $$TUNNEL_URL/gate/guard"; \
+		echo "  Tip: Open Guard Desk via $$TUNNEL_URL/gate/guard on Mac,"; \
+		echo "       then scan the Gate QR with your phone camera."; \
+	else \
+		echo " Tunnel started, check logs below for URL:"; \
+		cat "$$TMP_LOG"; \
+	fi; \
+	echo "  Press Ctrl+C to stop API, Vite, and Cloudflare Tunnel."; \
+	echo "=================================================================="; \
+	echo ""; \
+	tail -n +1 -f "$$TMP_LOG" & \
+	PIDS="$$PIDS $$!"; \
+	wait "$$CF_PID"'
+
+dev:
+	@bash -euo pipefail -c '\
+	PIDS=""; \
+	cleanup() { \
+		trap - INT TERM EXIT; \
+		for p in $$PIDS; do \
+			pkill -P "$$p" 2>/dev/null || true; \
+			kill "$$p" 2>/dev/null || true; \
+		done; \
+	}; \
+	trap cleanup INT TERM EXIT; \
+	echo "Starting Go API (:$(API_PORT)) and SvelteKit (:$(WEB_PORT))..."; \
+	(cd backend && go run ./cmd/api) & \
+	PIDS="$$PIDS $$!"; \
+	(cd frontend && npx vite dev --port $(WEB_PORT)) & \
+	PIDS="$$PIDS $$!"; \
+	wait'

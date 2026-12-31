@@ -1,0 +1,7 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/frequent-staff/{{pass_id}}/units'
+method: GET
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+order: 11000

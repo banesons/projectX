@@ -1,0 +1,13 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/outlets/{{outlet_id}}/gstr1-export'
+method: GET
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.expect(pm.response.text()).to.include('Invoice Number,Document Type');
+  language: text/javascript
+order: 18000

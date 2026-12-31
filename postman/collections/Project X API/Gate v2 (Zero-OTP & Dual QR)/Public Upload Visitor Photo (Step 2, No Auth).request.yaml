@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/public/gate/requests/photo'
+method: POST
+auth:
+  type: noauth
+body:
+  type: formdata
+  content:
+  - type: file
+    key: photo
+    src: ''
+  - type: text
+    key: visitor_session_token
+    value: '{{visitor_session_token}}'
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    const body = pm.response.json();
+    pm.expect(body).to.have.property('photo_path');
+    pm.environment.set('visitor_photo_path', body.photo_path);
+  language: text/javascript
+order: 2850

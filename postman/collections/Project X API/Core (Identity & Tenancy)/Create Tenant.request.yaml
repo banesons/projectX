@@ -1,0 +1,36 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/core/tenants'
+method: POST
+headers:
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "slug": "banesons-hq",
+      "name": "Banesons Operations",
+      "legal_name": "Banesons Hospitality Pvt Ltd",
+      "gstin": "27AABCB1234F1Z5",
+      "state_code": "27",
+      "timezone": "Asia/Kolkata",
+      "address_line1": "Pratap CHS Complex, Vakola Pipeline Road",
+      "address_line2": "Santacruz East",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "pincode": "400055",
+      "latitude": 19.077444,
+      "longitude": 72.848778,
+      "geofence_radius_m": 200,
+      "modules": ["gate", "pos"],
+      "settings": {}
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+    const body = pm.response.json();
+    pm.expect(body.tenant_id).to.be.a('string');
+    pm.environment.set('tenant_id', body.tenant_id);
+  language: text/javascript
+order: 4000

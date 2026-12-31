@@ -1,0 +1,21 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/pos/kots/{{kot_id}}/status'
+method: PATCH
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "ready"
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.expect(pm.response.json().status).to.eql('ready');
+  language: text/javascript
+order: 11000

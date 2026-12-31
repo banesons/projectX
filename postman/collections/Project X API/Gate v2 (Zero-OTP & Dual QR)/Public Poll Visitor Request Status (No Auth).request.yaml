@@ -1,0 +1,12 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/public/gate/requests/{{pass_id}}/status?poll_token={{poll_token}}'
+method: GET
+auth:
+  type: noauth
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.expect(pm.response.json()).to.have.property('status');
+  language: text/javascript
+order: 4000

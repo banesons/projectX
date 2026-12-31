@@ -1,0 +1,15 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/passes/{{pass_id}}/cancel'
+method: POST
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "notes": "Visit rescheduled"
+    }
+order: 14000

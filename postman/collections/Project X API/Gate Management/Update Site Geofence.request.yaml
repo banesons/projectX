@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/gate/sites/{{site_id}}'
+method: PATCH
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "latitude": 19.0822,
+      "longitude": 72.8417,
+      "geofence_radius_m": 250
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.expect(pm.response.json().geofence_radius_m).to.eql(250);
+  language: text/javascript
+order: 2500

@@ -1,0 +1,15 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/public/invites/{{invite_code}}'
+method: GET
+auth:
+  type: noauth
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    const body = pm.response.json();
+    pm.expect(body).to.have.property('tenant_name');
+    pm.expect(body).to.have.property('unit_code');
+    pm.expect(body).to.have.property('role');
+  language: text/javascript
+order: 20000

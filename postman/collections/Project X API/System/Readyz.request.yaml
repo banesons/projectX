@@ -1,0 +1,12 @@
+$kind: http-request
+url: '{{base_url}}/readyz'
+method: GET
+auth:
+  type: noauth
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.test('Status is ready', function () { pm.expect(pm.response.json().status).to.eql('ready'); });
+  language: text/javascript
+order: 2000

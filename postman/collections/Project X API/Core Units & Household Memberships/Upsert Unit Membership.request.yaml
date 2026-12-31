@@ -1,0 +1,25 @@
+$kind: http-request
+url: '{{base_url}}/api/v1/core/units/{{unit_id}}/memberships'
+method: PUT
+headers:
+- key: X-Tenant-ID
+  value: '{{tenant_id}}'
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "user_name": "Aarav Sharma",
+      "user_mobile": "+919820099111",
+      "role": "member_admin",
+      "can_approve": true,
+      "notify_enabled": true
+    }
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+    pm.environment.set('member_user_id', pm.response.json().user_id);
+  language: text/javascript
+order: 11000
